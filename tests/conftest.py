@@ -10,8 +10,8 @@ _BACKEND = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "backen
 if _BACKEND not in sys.path:
     sys.path.insert(0, _BACKEND)
 
-# Bind `scripts` to the repo-root package before pytest collects `tests/scripts/`
-# (whose empty `__init__.py` otherwise shadows `scripts` under `--import-mode=prepend`).
+# Bind `scripts` to the repo-root package so `from scripts.pipeline_v3 ...`
+# always resolves to `<repo>/scripts` rather than `tests/scripts/`.
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
@@ -20,6 +20,11 @@ if "scripts" in sys.modules and (
 ).startswith(os.path.dirname(__file__)):
     del sys.modules["scripts"]
 import scripts as _repo_scripts  # noqa: E402,F401
+
+
+def pytest_collectstart(collector):
+    if sys.modules.get("scripts") is not _repo_scripts:
+        sys.modules["scripts"] = _repo_scripts
 
 
 # ── Hermetic app state (issue #878) ────────────────────────────────────────
