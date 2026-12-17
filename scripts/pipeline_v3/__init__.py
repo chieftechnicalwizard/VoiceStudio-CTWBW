@@ -51,10 +51,16 @@ from .auk_repair import (
     query_auk_repair,
     repair_and_verify_chunk
 )
-from .cluster_nodes import (
-    NODES,
-    resolve_node_endpoints
-)
+try:
+    from .cluster_nodes import (
+        NODES,
+        resolve_node_endpoints,
+    )
+except ImportError:
+    NODES = {}
+
+    def resolve_node_endpoints(node_name: str = "local"):
+        return ("http://127.0.0.1:3900", "http://127.0.0.1:8090")
 from .epub_parser import (
     extract_clean_paragraphs_from_html,
     extract_pure_story_chapters_from_epub
