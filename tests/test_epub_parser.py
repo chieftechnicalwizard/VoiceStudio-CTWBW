@@ -15,6 +15,7 @@ from scripts.pipeline_v3 import (
 
 
 def test_extract_clean_paragraphs_from_html_entities_and_structure():
+    pytest.importorskip("bs4")
     raw_html = """
     <!DOCTYPE html>
     <html>
@@ -55,7 +56,8 @@ def test_extract_clean_paragraphs_ordinal_support():
 
 
 def test_embedded_chapter_heading_splitting(tmp_path):
-    import ebooklib
+    ebooklib = pytest.importorskip("ebooklib")
+    pytest.importorskip("bs4")
     from ebooklib import epub
     
     test_epub = str(tmp_path / "test_embedded.epub")
