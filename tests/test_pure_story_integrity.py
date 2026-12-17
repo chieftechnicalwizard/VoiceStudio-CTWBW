@@ -305,6 +305,8 @@ def test_megre_ringing_cedars_pure_story_extraction():
 
     epub_path = "/media/media/14TB/Library/Vladimir Megre - The Ringing Cedars of Russia 1-10 (Anastasia)/Vladimir Megre - Ringing Cedars 03 - The Dimension of Love.epub"
     if os.path.exists(epub_path):
+        pytest.importorskip("ebooklib")
+        pytest.importorskip("bs4")
         chapters = extract_pure_story_chapters_from_epub(epub_path)
         # Must resolve all 24 narrative chapters instead of collapsing into 1 chapter
         assert len(chapters) == 24
@@ -325,6 +327,8 @@ def test_megre_ringing_cedars_books6_10_pure_story_extraction():
     # Test Book 10 (Anasta) - must have exactly 35 narrative chapters, ending with 'Your papa' without Translator's Notes
     p10 = os.path.join(base_dir, "Vladimir Megre - Ringing Cedars 10 - Anasta.epub")
     if os.path.exists(p10):
+        pytest.importorskip("ebooklib")
+        pytest.importorskip("bs4")
         ch10 = extract_pure_story_chapters_from_epub(p10)
         assert len(ch10) == 35
         assert "ANASTA" in ch10[0]["paragraphs"][0].upper()
@@ -334,6 +338,8 @@ def test_megre_ringing_cedars_books6_10_pure_story_extraction():
     # Test Book 7 (The Energy of Life) - must have exactly 27 narrative chapters without author note to readers
     p7 = os.path.join(base_dir, "Vladimir Megre - Ringing Cedars 07 - The Energy of Life.epub")
     if os.path.exists(p7):
+        pytest.importorskip("ebooklib")
+        pytest.importorskip("bs4")
         ch7 = extract_pure_story_chapters_from_epub(p7)
         assert len(ch7) == 27
         assert "CREATIVE THOUGHT" in ch7[0]["paragraphs"][0].upper()
@@ -349,6 +355,8 @@ def test_expanse_core_trilogy_pure_story_extraction():
     # Test Caliban's War - must start with Prologue: Mei, not "BY JAMES S. A. COREY"
     p_cw = os.path.join(base_dir, "Corey, James S. A. - The Expanse 2.0 - Caliban's War", "Corey, James S. A. - The Expanse 2.0 - Caliban's War.epub")
     if os.path.exists(p_cw):
+        pytest.importorskip("ebooklib")
+        pytest.importorskip("bs4")
         ch_cw = extract_pure_story_chapters_from_epub(p_cw)
         assert len(ch_cw) == 56
         assert ch_cw[0]["chapter_title"].startswith("Prologue: Mei")
@@ -357,6 +365,8 @@ def test_expanse_core_trilogy_pure_story_extraction():
     # Test Abaddon's Gate - must start with Prologue: Manéo, not "B Y J AMES S. A. C OREY"
     p_ag = os.path.join(base_dir, "Corey, James S. A. - The Expanse 3.0 - Abaddon's Gate", "Corey, James S. A. - The Expanse 3.0 - Abaddon's Gate.epub")
     if os.path.exists(p_ag):
+        pytest.importorskip("ebooklib")
+        pytest.importorskip("bs4")
         ch_ag = extract_pure_story_chapters_from_epub(p_ag)
         assert len(ch_ag) == 55
         assert ch_ag[0]["chapter_title"].startswith("Prologue: Manéo")
@@ -403,6 +413,7 @@ def test_normalizer_mac_roman_and_navbar_cleanup():
 
 
 def test_uniform_48k_and_chapter_indexed_master_packaging(tmp_path):
+    pytest.importorskip("mutagen")
     import subprocess
     from mutagen.mp3 import MP3
     from mutagen.id3 import ID3

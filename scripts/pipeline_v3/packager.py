@@ -9,8 +9,13 @@ import zipfile
 import subprocess
 import urllib.parse
 import xml.etree.ElementTree as ET
-from mutagen.mp3 import MP3
-from mutagen.id3 import ID3, APIC, CHAP, CTOC, CTOCFlags, TIT2, error
+try:
+    from mutagen.mp3 import MP3
+    from mutagen.id3 import ID3, APIC, CHAP, CTOC, CTOCFlags, TIT2, error
+    HAS_MUTAGEN = True
+except ImportError:
+    MP3 = ID3 = APIC = CHAP = CTOC = CTOCFlags = TIT2 = error = None
+    HAS_MUTAGEN = False
 
 def extract_cover_image(epub_path: str, output_dir: str) -> str | None:
     """Extracts front cover image from EPUB into cover.jpg."""
@@ -83,6 +88,8 @@ def extract_cover_image(epub_path: str, output_dir: str) -> str | None:
 
 def embed_id3_cover_art(mp3_path: str, cover_image_path: str | None = None, cover_path: str | None = None, **kwargs):
     """Embeds high-resolution cover artwork into MP3 ID3v2 tags via mutagen."""
+    if not HAS_MUTAGEN:
+        return
     target_cover = cover_image_path or cover_path
     if not target_cover or not os.path.exists(target_cover) or not os.path.exists(mp3_path):
         return
@@ -119,7 +126,7 @@ def format_timestamp(seconds: float) -> str:
 
 def embed_id3_chapters(mp3_path: str, rendered_chapter_mp3s: list[str], chapter_timestamps: list | None = None):
     """Embeds native ID3v2 CTOC and CHAP chapter index frames into the master MP3."""
-    if not os.path.exists(mp3_path) or not rendered_chapter_mp3s:
+    if not HAS_MUTAGEN or not os.path.exists(mp3_path) or not rendered_chapter_mp3s:
         return
     try:
         audio = MP3(mp3_path, ID3=ID3)
@@ -189,12 +196,24 @@ def _ensure_chapter_48k(mp3_p: str):
     """Guarantees chapter MP3 is 48,000 Hz before stream-copy concatenation."""
     if not os.path.exists(mp3_p):
         return
-    try:
-        sr = MP3(mp3_p).info.sample_rate
-        if sr == 48000:
-            return
-    except Exception:
-        pass
+    if HAS_MUTAGEN:
+        try:
+            sr = MP3(mp3_p).info.sample_rate
+            if sr == 48000:
+                return
+        except Exception:
+            pass
+    else:
+        try:
+            probe = subprocess.check_output(
+                ["ffprobe", "-v", "error", "-select_streams", "a:0",
+                 "-show_entries", "stream=sample_rate", "-of", "default=noprint_wrappers=1:nokey=1", mp3_p],
+                stderr=subprocess.DEVNULL,
+            ).decode().strip()
+            if probe == "48000":
+                return
+        except Exception:
+            pass
     tmp_48k = mp3_p + ".48k_pkg.mp3"
     try:
         subprocess.run([
